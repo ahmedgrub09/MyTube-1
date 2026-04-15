@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyTube</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#04040a;--bg1:#080810;--bg2:#0d0d1a;--bg3:#131325;--bg4:#1a1a30;
+  --glass:rgba(255,255,255,.04);--glass2:rgba(255,255,255,.07);--glass3:rgba(255,255,255,.11);
+  --border:rgba(255,255,255,.08);--border2:rgba(255,255,255,.14);
+  --txt:#eeeeff;--txt2:#8888bb;--txt3:#5555aa;
+  --red:#ff2d55;--red2:#ff6b81;--blue:#3a7bd5;--blue2:#6fa8ff;
+  --cyan:#00c9e4;--gold:#ffd60a;--green:#0aff9d;--purple:#7c4dff;
+  --grad1:linear-gradient(135deg,#ff2d55,#7c4dff);
+  --grad2:linear-gradient(135deg,#3a7bd5,#00c9e4);
+  --grad3:linear-gradient(135deg,#ffd60a,#ff6b35);
+  --shadow:0 8px 32px rgba(0,0,0,.6);--shadow2:0 20px 60px rgba(0,0,0,.8);
+  --r:14px;--r2:20px;--r3:30px;
+}
+body.light{
+  --bg:#f0f2ff;--bg1:#e8eaf8;--bg2:#ffffff;--bg3:#f5f6ff;--bg4:#eceeff;
+  --glass:rgba(255,255,255,.7);--glass2:rgba(255,255,255,.85);--glass3:rgba(255,255,255,.95);
+  --border:rgba(0,0,0,.07);--border2:rgba(0,0,0,.12);
+  --txt:#0d0d2a;--txt2:#5555aa;--txt3:#9999cc;
+  --shadow:0 8px 32px rgba(100,100,200,.15);--shadow2:0 20px 60px rgba(100,100,200,.2);
+}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--txt);font-family:'Cairo',sans-serif;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 80% 50% at 20% 10%,rgba(122,77,255,.12) 0%,transparent 60%),radial-gradient(ellipse 60% 40% at 80% 80%,rgba(58,123,213,.1) 0%,transparent 60%),radial-gradient(ellipse 40% 30% at 50% 50%,rgba(255,45,85,.06) 0%,transparent 60%);pointer-events:none;}
+body.light::before{background:radial-gradient(ellipse 80% 50% at 20% 10%,rgba(122,77,255,.07) 0%,transparent 60%),radial-gradient(ellipse 60% 40% at 80% 80%,rgba(58,123,213,.06) 0%,transparent 60%);}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:10px;}
+::-webkit-scrollbar-thumb:hover{background:var(--blue);}
+
+/* HEADER */
+.header{position:fixed;top:0;left:0;right:0;height:64px;background:rgba(4,4,10,.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;padding:0 24px;z-index:1000;}
+body.light .header{background:rgba(240,242,255,.88);}
+.logo{display:flex;align-items:center;gap:8px;cursor:pointer;flex-shrink:0;}
+.logo-icon{width:36px;height:36px;border-radius:10px;background:var(--grad1);display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 0 16px rgba(255,45,85,.4);}
+.logo-text{font-family:'Tajawal',sans-serif;font-size:20px;font-weight:900;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-.5px;}
+.search-box{flex:1;max-width:480px;display:flex;background:var(--glass2);border:1px solid var(--border2);border-radius:50px;overflow:hidden;transition:.3s;}
+.search-box:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(58,123,213,.15);}
+.search-box input{flex:1;padding:10px 18px;background:transparent;border:none;color:var(--txt);font-family:'Cairo',sans-serif;font-size:14px;outline:none;}
+.search-box input::placeholder{color:var(--txt3);}
+.search-box button{padding:10px 18px;background:transparent;border:none;color:var(--txt2);cursor:pointer;font-size:15px;transition:.2s;border-right:1px solid var(--border);}
+.search-box button:hover{color:var(--blue2);background:var(--glass);}
+.hbtns{display:flex;align-items:center;gap:8px;margin-right:auto;}
+.hbtn{padding:8px 16px;border-radius:50px;border:1px solid var(--border2);background:var(--glass2);color:var(--txt);cursor:pointer;font-family:'Cairo',sans-serif;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;transition:all .25s;white-space:nowrap;}
+.hbtn:hover{background:var(--glass3);transform:translateY(-1px);}
+.hbtn.grd{background:var(--grad1);border:none;color:#fff;box-shadow:0 4px 15px rgba(255,45,85,.35);}
+.hbtn.grd:hover{opacity:.9;transform:translateY(-2px);box-shadow:0 6px 20px rgba(255,45,85,.45);}
+.hbtn.grd2{background:var(--grad2);border:none;color:#fff;box-shadow:0 4px 15px rgba(58,123,213,.35);}
+.hbtn.grd2:hover{opacity:.9;transform:translateY(-2px);}
+.notif-wrap{position:relative;}
+.nbadge{position:absolute;top:-3px;right:-3px;background:var(--red);color:#fff;border-radius:50%;font-size:9px;min-width:16px;height:16px;display:flex;align-items:center;justify-content:center;font-weight:700;border:2px solid var(--bg);}
+.avatar-btn{width:36px;height:36px;border-radius:50%;background:var(--grad1);border:none;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;transition:.25s;box-shadow:0 0 12px rgba(255,45,85,.3);}
+.avatar-btn:hover{transform:scale(1.08);box-shadow:0 0 20px rgba(255,45,85,.5);}
+
+/* SIDEBAR */
+.sidebar{position:fixed;top:64px;right:0;bottom:0;width:220px;background:rgba(8,8,16,.9);backdrop-filter:blur(20px);border-left:1px solid var(--border);padding:16px 12px;overflow-y:auto;z-index:900;transition:.3s;}
+body.light .sidebar{background:rgba(240,242,255,.9);}
+.sidebar-label{font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--txt3);text-transform:uppercase;padding:8px 12px 4px;}
+.tab{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--r);cursor:pointer;color:var(--txt2);font-size:14px;font-weight:600;transition:.2s;margin-bottom:2px;}
+.tab:hover{background:var(--glass2);color:var(--txt);}
+.tab.active{background:linear-gradient(135deg,rgba(255,45,85,.2),rgba(124,77,255,.2));color:var(--txt);border:1px solid rgba(255,45,85,.25);}
+.tab .ti{font-size:18px;width:24px;text-align:center;}.tab .tl{flex:1;}
+
+/* MAIN */
+.main{margin-top:64px;margin-right:220px;padding:28px 28px 60px;position:relative;z-index:1;min-height:calc(100vh - 64px);}
+@media(max-width:900px){.sidebar{width:60px;padding:16px 8px;}.sidebar .tl,.sidebar-label{display:none;}.main{margin-right:60px;}}
+@media(max-width:600px){.sidebar{display:none;}.main{margin-right:0;padding:16px 12px 80px;}.mobile-nav{display:flex!important;}}
+.mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:rgba(8,8,16,.95);backdrop-filter:blur(20px);border-top:1px solid var(--border);padding:8px 0;z-index:1000;}
+.mnav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--txt3);cursor:pointer;padding:4px;transition:.2s;font-size:10px;}
+.mnav-btn.active{color:var(--red);}.mnav-btn .mni{font-size:20px;}
+
+/* SECTION */
+.sec{margin-bottom:28px;}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.sec-title{font-family:'Tajawal',sans-serif;font-size:20px;font-weight:700;display:flex;align-items:center;gap:8px;}
+.sec-title::before{content:'';display:block;width:4px;height:20px;border-radius:4px;background:var(--grad1);}
+
+/* GRIDS */
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;}
+
+/* VIDEO CARD */
+.vcard{border-radius:var(--r2);overflow:hidden;background:var(--glass);border:1px solid var(--border);cursor:pointer;transition:transform .3s cubic-bezier(.23,1,.32,1),box-shadow .3s,border-color .3s;animation:cardIn .4s ease both;}
+.vcard:hover{transform:translateY(-6px) scale(1.01);box-shadow:0 24px 48px rgba(0,0,0,.7);border-color:var(--border2);}
+@keyframes cardIn{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+.vcard-thumb{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:var(--bg3);}
+.vcard-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s cubic-bezier(.23,1,.32,1);}
+.vcard:hover .vcard-thumb img{transform:scale(1.06);}
+.th-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.6) 0%,transparent 50%);opacity:0;transition:.3s;}
+.vcard:hover .th-overlay{opacity:1;}
+.th-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.2);backdrop-filter:blur(8px);border:2px solid rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;font-size:18px;transition:.3s cubic-bezier(.23,1,.32,1);}
+.vcard:hover .th-play{transform:translate(-50%,-50%) scale(1);}
+.th-dur{position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,.8);color:#fff;font-size:11px;padding:2px 7px;border-radius:6px;font-weight:600;}
+.th-type{position:absolute;top:8px;right:8px;font-size:10px;padding:3px 9px;border-radius:20px;font-weight:700;}
+.type-short{background:var(--red);color:#fff;}.type-normal{background:rgba(58,123,213,.85);color:#fff;}
+.vcard-body{padding:14px;}
+.vcard-top{display:flex;gap:10px;}
+.ch-av{width:36px;height:36px;border-radius:50%;background:var(--grad1);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.3);}
+.ch-av.g2{background:var(--grad2);}.ch-av.g3{background:var(--grad3);}
+.vcard-meta{flex:1;min-width:0;}
+.vcard-title{font-size:13px;font-weight:700;line-height:1.4;margin-bottom:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.vcard-sub{font-size:11px;color:var(--txt2);display:flex;align-items:center;gap:6px;}
+.vcard-tags{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap;}
+.vtag{font-size:9px;padding:2px 8px;border-radius:20px;font-weight:700;}
+.vtag.q{background:rgba(0,201,228,.15);color:var(--cyan);border:1px solid rgba(0,201,228,.25);}
+.vtag.v{background:rgba(10,255,157,.12);color:var(--green);border:1px solid rgba(10,255,157,.2);}
+.vcard-actions{display:flex;gap:6px;padding:10px 14px 14px;border-top:1px solid var(--border);margin-top:4px;}
+.va-btn{flex:1;padding:6px 0;border-radius:10px;border:none;font-family:'Cairo',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:4px;}
+.va-btn:hover{transform:translateY(-1px);}
+.va-edit{background:rgba(58,123,213,.2);color:var(--blue2);border:1px solid rgba(58,123,213,.25);}
+.va-del{background:rgba(255,45,85,.15);color:var(--red2);border:1px solid rgba(255,45,85,.2);}
+.va-dl{background:rgba(10,255,157,.1);color:var(--green);border:1px solid rgba(10,255,157,.2);}
+.va-share{background:rgba(255,214,10,.1);color:var(--gold);border:1px solid rgba(255,214,10,.2);}
+
+/* SHORT CARD */
+.scard{border-radius:var(--r2);overflow:hidden;cursor:pointer;border:1px solid var(--border);transition:.3s cubic-bezier(.23,1,.32,1);animation:cardIn .4s ease both;}
+.scard:hover{transform:translateY(-5px) scale(1.02);box-shadow:0 20px 40px rgba(0,0,0,.6);}
+.scard .sthumb{width:100%;aspect-ratio:9/16;object-fit:cover;display:block;background:var(--bg3);transition:.4s;}
+.scard:hover .sthumb{transform:scale(1.04);}
+.scard .sinfo{padding:10px;background:var(--glass);}
+.scard .sinfo h4{font-size:12px;font-weight:700;}.scard .sinfo p{font-size:10px;color:var(--txt2);}
+
+/* USER ITEM */
+.uitem{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-radius:var(--r);background:var(--glass);border:1px solid var(--border);margin-bottom:10px;transition:.25s;animation:cardIn .3s ease both;}
+.uitem:hover{background:var(--glass2);border-color:var(--border2);}
+.uitem-l{display:flex;align-items:center;gap:14px;}
+.uav{width:48px;height:48px;border-radius:50%;background:var(--grad1);display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 4px 12px rgba(0,0,0,.4);flex-shrink:0;}
+.uitem-name{font-size:15px;font-weight:700;}.uitem-meta{font-size:11px;color:var(--txt2);margin-top:2px;}
+.fwbtn{padding:8px 18px;border-radius:50px;border:none;font-family:'Cairo',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:.25s;white-space:nowrap;}
+.fwbtn.follow{background:var(--grad1);color:#fff;box-shadow:0 4px 12px rgba(255,45,85,.3);}
+.fwbtn.follow:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(255,45,85,.45);}
+.fwbtn.following{background:var(--glass2);color:var(--txt2);border:1px solid var(--border2);}
+.fwbtn.following:hover{border-color:var(--red);color:var(--red);}
+
+/* MODALS */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);z-index:2000;align-items:center;justify-content:center;padding:16px;}
+.mbox{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r2);padding:28px;width:100%;max-width:520px;position:relative;max-height:92vh;overflow-y:auto;animation:mboxIn .3s cubic-bezier(.23,1,.32,1);box-shadow:var(--shadow2);}
+.mbox.wide{max-width:1120px;}
+@keyframes mboxIn{from{opacity:0;transform:scale(.94) translateY(16px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.mclose{position:absolute;top:16px;left:16px;width:32px;height:32px;border-radius:50%;background:var(--glass2);border:1px solid var(--border);color:var(--txt2);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:.2s;}
+.mclose:hover{background:rgba(255,45,85,.2);color:var(--red);}
+.mtitle{font-family:'Tajawal',sans-serif;font-size:20px;font-weight:900;margin-bottom:20px;}
+.minp{width:100%;padding:11px 16px;border-radius:var(--r);border:1px solid var(--border2);background:var(--glass);color:var(--txt);font-family:'Cairo',sans-serif;font-size:13px;margin-bottom:10px;outline:none;transition:.25s;}
+.minp:focus{border-color:var(--blue);background:var(--glass2);box-shadow:0 0 0 3px rgba(58,123,213,.12);}
+.minp::placeholder{color:var(--txt3);}
+select.minp option{background:var(--bg2);color:var(--txt);}
+.mbtn{width:100%;padding:12px 20px;border-radius:var(--r);border:none;font-family:'Cairo',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:.25s;margin-top:4px;}
+.mbtn:hover{transform:translateY(-1px);}
+.mbtn.red{background:var(--grad1);color:#fff;box-shadow:0 6px 20px rgba(255,45,85,.3);}
+.mbtn.blue{background:var(--grad2);color:#fff;box-shadow:0 6px 20px rgba(58,123,213,.3);}
+.mbtn.subtle{background:var(--glass2);color:var(--txt2);border:1px solid var(--border2);}
+.atabs{display:flex;gap:6px;margin-bottom:18px;background:var(--glass);border-radius:var(--r);padding:4px;}
+.atab{flex:1;text-align:center;padding:9px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:700;color:var(--txt2);transition:.25s;}
+.atab.active{background:var(--grad1);color:#fff;box-shadow:0 4px 12px rgba(255,45,85,.3);}
+.av-grid{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;}
+.av-opt{width:46px;height:46px;border-radius:50%;background:var(--glass2);border:2px solid transparent;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;transition:.25s;}
+.av-opt:hover{transform:scale(1.12);border-color:var(--border2);}
+.av-opt.sel{border-color:var(--blue);background:rgba(58,123,213,.15);box-shadow:0 0 12px rgba(58,123,213,.3);}
+
+/* PLAYER */
+.player-wrap{display:flex;gap:24px;flex-wrap:wrap;}
+.player-main{flex:2;min-width:280px;}.player-side{flex:1;min-width:240px;max-height:80vh;overflow-y:auto;}
+#pvideo{width:100%;border-radius:var(--r);background:#000;display:block;max-height:58vh;box-shadow:0 8px 32px rgba(0,0,0,.7);}
+.quality-bar{display:flex;gap:6px;margin-top:10px;align-items:center;}
+.quality-bar span{font-size:11px;color:var(--txt2);}
+.qbtn{padding:4px 12px;border-radius:20px;background:var(--glass2);border:1px solid var(--border2);color:var(--txt2);cursor:pointer;font-size:12px;font-family:'Cairo',sans-serif;transition:.2s;}
+.qbtn:hover{border-color:var(--blue2);}.qbtn.active{background:var(--grad2);border:none;color:#fff;}
+.ptitle{font-family:'Tajawal',sans-serif;font-size:18px;font-weight:700;margin-top:14px;line-height:1.4;}
+.p-ch-row{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap;}
+.p-ch-av{font-size:28px;}.p-ch-name{font-weight:700;cursor:pointer;}.p-ch-name:hover{color:var(--blue2);}
+.p-ch-sub{font-size:11px;color:var(--txt2);}
+.pactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}
+.pabtn{padding:8px 18px;border-radius:50px;background:var(--glass2);border:1px solid var(--border2);color:var(--txt);cursor:pointer;font-family:'Cairo',sans-serif;font-size:13px;display:flex;align-items:center;gap:6px;transition:.25s;}
+.pabtn:hover{background:var(--glass3);transform:translateY(-1px);}
+.pabtn.liked{background:rgba(58,123,213,.25);border-color:var(--blue);color:var(--blue2);}
+.pabtn.disliked{background:rgba(255,45,85,.2);border-color:var(--red);color:var(--red2);}
+.prog-wrap{margin-top:8px;height:4px;background:var(--glass2);border-radius:4px;overflow:hidden;}
+.prog-bar{height:100%;border-radius:4px;width:0;transition:width .25s;}
+.prog-bar.green{background:var(--green);}.prog-bar.blue{background:var(--grad2);}
+.comments-sec{margin-top:20px;border-top:1px solid var(--border);padding-top:18px;}
+.com-title{font-size:15px;font-weight:700;margin-bottom:12px;}
+.comment{padding:12px 14px;border-radius:var(--r);background:var(--glass);border:1px solid var(--border);margin-bottom:8px;transition:.2s;}
+.comment:hover{background:var(--glass2);}
+.cuser{font-size:12px;font-weight:700;color:var(--blue2);margin-bottom:4px;}
+.ctxt{font-size:13px;line-height:1.5;}.ctime{font-size:10px;color:var(--txt3);margin-top:4px;}
+.sugg-card{display:flex;gap:10px;padding:10px;border-radius:var(--r);cursor:pointer;margin-bottom:8px;transition:.2s;border:1px solid transparent;}
+.sugg-card:hover{background:var(--glass2);border-color:var(--border);}
+.sugg-card img{width:120px;height:68px;border-radius:10px;object-fit:cover;flex-shrink:0;background:var(--bg3);}
+.sugg-info h5{font-size:12px;font-weight:700;line-height:1.3;margin-bottom:3px;}
+.sugg-info p{font-size:10px;color:var(--txt2);}
+
+/* NOTIF */
+.nitem{padding:13px 14px;border-radius:var(--r);background:var(--glass);border:1px solid var(--border);margin-bottom:8px;border-right:3px solid var(--border2);position:relative;transition:.2s;}
+.nitem.unread{border-right-color:var(--red);background:rgba(255,45,85,.05);}
+.nread-btn{position:absolute;top:10px;left:10px;background:none;border:none;color:var(--blue2);font-size:10px;cursor:pointer;font-family:'Cairo',sans-serif;}
+.ntime{font-size:10px;color:var(--txt3);margin-top:4px;}
+
+/* SETTINGS */
+.sopt{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:var(--r);background:var(--glass);border:1px solid var(--border);margin-bottom:8px;cursor:pointer;transition:.25s;font-size:14px;font-weight:600;}
+.sopt:hover{background:var(--glass2);border-color:var(--border2);transform:translateX(-3px);}
+.sopt-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.sopt-icon.red{background:rgba(255,45,85,.15);}.sopt-icon.blue{background:rgba(58,123,213,.15);}.sopt-icon.gold{background:rgba(255,214,10,.12);}
+.sopt.danger{color:var(--red);}.sopt.danger:hover{background:rgba(255,45,85,.1);border-color:rgba(255,45,85,.2);}
+
+/* HERO */
+.hero{position:relative;border-radius:var(--r2);overflow:hidden;background:var(--grad1);padding:40px 36px;margin-bottom:32px;min-height:160px;display:flex;align-items:center;cursor:pointer;}
+.hero::before{content:'';position:absolute;inset:0;background:url('https://picsum.photos/seed/hero/1200/400') center/cover;opacity:.2;}
+.hero-content{position:relative;z-index:1;}
+.hero-title{font-family:'Tajawal',sans-serif;font-size:28px;font-weight:900;margin-bottom:8px;}
+.hero-sub{font-size:14px;opacity:.8;}
+
+/* MISC */
+.err{color:var(--red2);font-size:11px;margin-top:2px;}
+.nodata{text-align:center;padding:60px 20px;color:var(--txt3);font-size:14px;}
+.nodata .nd-ico{font-size:48px;margin-bottom:12px;display:block;}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--bg3);border:1px solid var(--border2);color:var(--txt);padding:13px 20px;border-radius:var(--r);font-size:13px;z-index:9999;font-weight:600;opacity:0;transform:translateY(12px) scale(.96);transition:.3s cubic-bezier(.23,1,.32,1);pointer-events:none;box-shadow:var(--shadow);max-width:300px;}
+.toast.show{opacity:1;transform:translateY(0) scale(1);}
+.toast.success{border-color:rgba(10,255,157,.35);background:rgba(10,255,157,.08);}
+.toast.error{border-color:rgba(255,45,85,.35);background:rgba(255,45,85,.08);}
+.toast.info{border-color:rgba(58,123,213,.35);background:rgba(58,123,213,.08);}
+.vcard:nth-child(1){animation-delay:.05s;}.vcard:nth-child(2){animation-delay:.1s;}.vcard:nth-child(3){animation-delay:.15s;}.vcard:nth-child(4){animation-delay:.2s;}.vcard:nth-child(5){animation-delay:.25s;}.vcard:nth-child(6){animation-delay:.3s;}.vcard:nth-child(7){animation-delay:.35s;}.vcard:nth-child(8){animation-delay:.4s;}.vcard:nth-child(9){animation-delay:.45s;}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo" onclick="go('home')">
+    <div class="logo-icon">🎬</div>
+    <div class="logo-text">MyTube</div>
+  </div>
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="ابحث عن فيديو أو قناة...">
+    <button onclick="doSearch()">🔍</button>
+  </div>
+  <div class="hbtns">
+    <button class="hbtn" onclick="openUpload()">📤 <span>رفع</span></button>
+    <div class="notif-wrap" id="notifWrap" style="display:none">
+      <button class="hbtn" onclick="openM('notifModal')">🔔</button>
+      <div class="nbadge" id="nbadge" style="display:none">0</div>
+    </div>
+    <button class="hbtn grd" id="loginBtn" onclick="openM('authModal')">🔐 دخول</button>
+    <button class="hbtn grd2" id="regBtn" onclick="openM('authModal');switchTab('register')" style="display:none">✨ حساب</button>
+    <button class="hbtn" id="settingsBtn" style="display:none" onclick="openM('settingsModal')">⚙️</button>
+    <button class="avatar-btn" id="avBtn" style="display:none" onclick="openM('settingsModal')">👤</button>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-label">القائمة</div>
+  <div class="tab active" data-page="home" onclick="go('home')"><span class="ti">🏠</span><span class="tl">الرئيسية</span></div>
+  <div class="tab" data-page="shorts" onclick="go('shorts')"><span class="ti">📱</span><span class="tl">شورتس</span></div>
+  <div class="sidebar-label">أنا</div>
+  <div class="tab" data-page="following" onclick="go('following')"><span class="ti">👥</span><span class="tl">متابَعون</span></div>
+  <div class="tab" data-page="history" onclick="go('history')"><span class="ti">⏱️</span><span class="tl">السجل</span></div>
+  <div class="tab" data-page="mychannel" onclick="go('mychannel')"><span class="ti">📺</span><span class="tl">قناتي</span></div>
+  <div class="sidebar-label">اكتشف</div>
+  <div class="tab" data-page="allusers" onclick="go('allusers')"><span class="ti">🌍</span><span class="tl">المستخدمون</span></div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div id="page-home">
+    <div class="hero"><div class="hero-content"><div class="hero-title">🔥 مرحباً في MyTube</div><div class="hero-sub">اكتشف أفضل الفيديوهات</div></div></div>
+    <div class="sec"><div class="sec-head"><div class="sec-title">فيديوهات مقترحة</div></div><div class="vgrid" id="homeGrid"></div></div>
+  </div>
+  <div id="page-shorts" style="display:none">
+    <div class="sec"><div class="sec-head"><div class="sec-title">📱 فيديوهات قصيرة</div></div><div class="sgrid" id="shortsGrid"></div></div>
+  </div>
+  <div id="page-following" style="display:none">
+    <div class="sec"><div class="sec-head"><div class="sec-title">👥 المتابَعون</div></div><div id="followingList"></div></div>
+    <div class="sec"><div class="sec-head"><div class="sec-title">📹 فيديوهاتهم</div></div><div class="vgrid" id="followingVideos"></div></div>
+  </div>
+  <div id="page-history" style="display:none">
+    <div class="sec"><div class="sec-head"><div class="sec-title">⏱️ سجل المشاهدات</div></div><div class="vgrid" id="historyGrid"></div></div>
+  </div>
+  <div id="page-mychannel" style="display:none">
+    <div class="sec"><div class="sec-head"><div class="sec-title">📺 قناتي</div></div><div class="vgrid" id="mychannelGrid"></div></div>
+  </div>
+  <div id="page-allusers" style="display:none">
+    <div class="sec"><div class="sec-head"><div class="sec-title">🌍 المستخدمون</div></div><div id="allusersList"></div></div>
+  </div>
+</div>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav">
+  <div class="mnav-btn active" data-page="home" onclick="go('home')"><span class="mni">🏠</span>الرئيسية</div>
+  <div class="mnav-btn" data-page="shorts" onclick="go('shorts')"><span class="mni">📱</span>شورتس</div>
+  <div class="mnav-btn" data-page="following" onclick="go('following')"><span class="mni">👥</span>متابع</div>
+  <div class="mnav-btn" data-page="mychannel" onclick="go('mychannel')"><span class="mni">📺</span>قناتي</div>
+  <div class="mnav-btn" data-page="allusers" onclick="go('allusers')"><span class="mni">🌍</span>مستخدمون</div>
+</div>
+
+<!-- AUTH -->
+<div class="modal" id="authModal">
+  <div class="mbox">
+    <button class="mclose" onclick="closeM('authModal')">✕</button>
+    <div class="mtitle">👋 مرحباً في MyTube</div>
+    <div class="atabs"><div class="atab active" id="liTab" onclick="switchTab('login')">تسجيل دخول</div><div class="atab" id="riTab" onclick="switchTab('register')">حساب جديد ✨</div></div>
+    <div id="loginForm">
+      <input class="minp" id="liUser" placeholder="اسم المستخدم">
+      <input class="minp" id="liPass" type="password" placeholder="كلمة المرور">
+      <button class="mbtn red" onclick="doLogin()">🔓 دخول</button>
+      <div class="err" id="liErr"></div>
+    </div>
+    <div id="regForm" style="display:none">
+      <input class="minp" id="riUser" placeholder="اسم المستخدم">
+      <input class="minp" id="riPass" type="password" placeholder="كلمة المرور">
+      <input class="minp" id="riConf" type="password" placeholder="تأكيد كلمة المرور">
+      <div style="font-size:12px;color:var(--txt2);margin:4px 0 6px;">اختر صورتك:</div>
+      <div class="av-grid" id="regAvGrid"></div>
+      <button class="mbtn blue" onclick="doRegister()">✅ إنشاء الحساب</button>
+      <div class="err" id="riErr"></div>
+    </div>
+  </div>
+</div>
+
+<!-- UPLOAD -->
+<div class="modal" id="uploadModal">
+  <div class="mbox">
+    <button class="mclose" onclick="closeM('uploadModal')">✕</button>
+    <div class="mtitle">📤 رفع فيديو</div>
+    <select class="minp" id="uType"><option value="normal">🎬 فيديو عادي</option><option value="short">📱 شورت</option></select>
+    <input class="minp" id="uTitle" placeholder="عنوان الفيديو *">
+    <input class="minp" id="uFile" type="file" accept="video/*" style="padding:9px 16px;cursor:pointer;">
+    <button class="mbtn red" onclick="doUpload()">🚀 رفع الآن</button>
+    <div class="prog-wrap" id="upProg" style="display:none"><div class="prog-bar blue" id="upBar"></div></div>
+    <div class="err" id="uErr"></div>
+  </div>
+</div>
+
+<!-- PLAYER -->
+<div class="modal" id="playerModal">
+  <div class="mbox wide">
+    <button class="mclose" onclick="closePlayer()">✕</button>
+    <div class="player-wrap">
+      <div class="player-main">
+        <video id="pvideo" controls></video>
+        <div class="quality-bar">
+          <span>جودة:</span>
+          <button class="qbtn" onclick="setQ(this,'360p')">360p</button>
+          <button class="qbtn" onclick="setQ(this,'480p')">480p</button>
+          <button class="qbtn active" onclick="setQ(this,'720p')">720p</button>
+        </div>
+        <div class="ptitle" id="ptitle"></div>
+        <div class="p-ch-row">
+          <div class="p-ch-av" id="pChAv"></div>
+          <div><div class="p-ch-name" id="pChName"></div><div class="p-ch-sub" id="pChSub"></div></div>
+          <button class="fwbtn follow" id="pfwBtn" onclick="fwFromPlayer()">➕ متابعة</button>
+        </div>
+        <div class="pactions">
+          <button class="pabtn" id="likeBtn" onclick="doLike()">👍 <span id="likeCount">0</span></button>
+          <button class="pabtn" id="dislikeBtn" onclick="doDislike()">👎 <span id="dlikeCount">0</span></button>
+          <button class="pabtn" onclick="doDownload()">⬇️ تحميل</button>
+          <button class="pabtn" onclick="doShare()">🔗 مشاركة</button>
+        </div>
+        <div class="prog-wrap" id="dlProg" style="display:none"><div class="prog-bar green" id="dlBar"></div></div>
+        <div class="comments-sec">
+          <div class="com-title">💬 التعليقات (<span id="comCount">0</span>)</div>
+          <div id="commentsList"></div>
+          <textarea class="minp" id="newCom" rows="2" placeholder="أضف تعليقك..."></textarea>
+          <button class="mbtn blue" style="margin-top:0" onclick="addComment()">إرسال</button>
+        </div>
+      </div>
+      <div class="player-side">
+        <div style="font-weight:700;font-size:14px;margin-bottom:12px;">📺 مقترحة</div>
+        <div id="suggList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT -->
+<div class="modal" id="editModal">
+  <div class="mbox">
+    <button class="mclose" onclick="closeM('editModal')">✕</button>
+    <div class="mtitle">✏️ تعديل الفيديو</div>
+    <input class="minp" id="editTitle" placeholder="العنوان الجديد">
+    <button class="mbtn blue" onclick="saveEdit()">💾 حفظ</button>
+  </div>
+</div>
+
+<!-- NOTIF -->
+<div class="modal" id="notifModal">
+  <div class="mbox">
+    <button class="mclose" onclick="closeM('notifModal')">✕</button>
+    <div class="mtitle">🔔 الإشعارات</div>
+    <div id="notifList"></div>
+    <button class="mbtn subtle" onclick="clearNotifs()">🗑️ مسح الكل</button>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div class="modal" id="settingsModal">
+  <div class="mbox">
+    <button class="mclose" onclick="closeM('settingsModal')">✕</button>
+    <div class="mtitle">⚙️ الإعدادات</div>
+    <div id="settUser" style="font-size:13px;color:var(--txt2);margin-bottom:16px;padding:10px 14px;background:var(--glass);border-radius:var(--r);border:1px solid var(--border);"></div>
+    <div class="sopt" onclick="toggleTheme()"><div class="sopt-icon gold">🌙</div><span>الوضع الليلي / النهاري</span></div>
+    <div class="sopt" onclick="openAvPicker()"><div class="sopt-icon blue">🖼️</div><span>تغيير الصورة الشخصية</span></div>
+    <div class="sopt danger" onclick="doLogout()"><div class="sopt-icon red">🚪</div><span>تسجيل الخروج</span></div>
+  </div>
+</div>
+
+<!-- AVATAR -->
+<div class="modal" id="avModal">
+  <div class="mbox">
+    <button class="mclose" onclick="closeM('avModal')">✕</button>
+    <div class="mtitle">🖼️ اختر صورتك</div>
+    <div class="av-grid" id="avPickGrid"></div>
+    <button class="mbtn blue" onclick="saveAv()">💾 حفظ الصورة</button>
+  </div>
+</div>
+
+<script>
+const AVATARS=['😀','🎬','🎮','🐱','⭐','👑','🦊','🐼','🚀','🔥','💎','🎵','🦁','🐯','🌟','💫'];
+const DV=[
+  {t:'🔥 أفضل لحظات كرة القدم 2025',ch:'رياضة لايف',av:'⚽',v:2500000},
+  {t:'🎮 مراجعة ألعاب الأكشن الجديدة',ch:'ألعاب أونلاين',av:'🎮',v:1200000},
+  {t:'🍕 أسرار الطبخ الإيطالي الأصيل',ch:'طبخات شهية',av:'🍕',v:890000},
+  {t:'📱 مقارنة أفضل هواتف 2025',ch:'تكنولوجيا اليوم',av:'📱',v:3100000},
+  {t:'🎵 أجمل الأغاني العربية الجديدة',ch:'موسيقى عربية',av:'🎵',v:5200000},
+  {t:'🌍 رحلة إلى جزر المالديف الخلابة',ch:'سفر واستكشاف',av:'✈️',v:450000},
+  {t:'💪 تمارين اللياقة البدنية المنزلية',ch:'فتنس مع سامي',av:'💪',v:780000},
+  {t:'🎨 تعليم الرسم للمبتدئين',ch:'فنون إبداعية',av:'🎨',v:320000},
+  {t:'🤖 مستقبل الذكاء الاصطناعي 2025',ch:'عالم التقنية',av:'🤖',v:1800000},
+];
+const DS=[
+  {t:'😂 لحظات مضحكة لا تُصدق',ch:'ترفيه',av:'😂'},
+  {t:'🌅 غروب الشمس في دبي',ch:'جمال الطبيعة',av:'🌅'},
+  {t:'🎤 كليب موسيقي قصير',ch:'موسيقى',av:'🎤'},
+];
+const VURLS=['https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4','https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFunflies.mp4','https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4','https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4','https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4','https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4','https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WeAreGoingOnBullrun.mp4','https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/VolkswagenGTIReview.mp4','https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4'];
+const TH=i=>`https://picsum.photos/seed/vt${i}/480/270`;
+const ST=i=>`https://picsum.photos/seed/st${i}/270/480`;
+const GRADS=['','g2','g3'];
+
+let users=[],currentUser=null,videos=[],notifications=[],currentPage='home',currentVid=null,editId=null,selAv=AVATARS[0],sq='';
+
+function init(){
+  const su=localStorage.getItem('mt3_u');
+  users=su?JSON.parse(su):[{id:'u1',username:'admin',password:'123',channelName:'قناة admin',avatar:'👑',following:[],followers:[],subscribers:0},{id:'u2',username:'مستخدم2',password:'123',channelName:'قناة المستخدم',avatar:'🎮',following:[],followers:[],subscribers:0}];
+  if(!su)sv('mt3_u',users);
+  const svd=localStorage.getItem('mt3_v');
+  if(svd&&JSON.parse(svd).length>0){videos=JSON.parse(svd);}
+  else{
+    videos=DV.map((d,i)=>({id:'dv'+i,title:d.t,channelId:'sys',channelName:d.ch,channelAv:d.av,views:d.v,likes:{},dislikes:{},date:'2025-0'+(i%9+1)+'-01',videoUrl:VURLS[i%VURLS.length],thumbnail:TH(i),comments:[{user:'admin',av:'👑',text:'فيديو رائع! 🔥',time:'منذ يومين'}],type:'normal',quality:'720p'}));
+    DS.forEach((d,i)=>videos.push({id:'ds'+i,title:d.t,channelId:'sys',channelName:d.ch,channelAv:d.av,views:Math.floor(Math.random()*500000+50000),likes:{},dislikes:{},date:'2025-03-10',videoUrl:VURLS[i%3],thumbnail:ST(i),comments:[],type:'short',quality:'720p'}));
+    sv('mt3_v',videos);
+  }
+  notifications=JSON.parse(localStorage.getItem('mt3_n')||'[]');
+  const sc=localStorage.getItem('mt3_c');if(sc){currentUser=JSON.parse(sc);uiUser();}
+  if(localStorage.getItem('mt3_th')==='light')document.body.classList.add('light');
+  buildAv('regAvGrid');buildAv('avPickGrid');
+  document.getElementById('searchInput').onkeyup=e=>e.key==='Enter'&&doSearch();
+  renderPage('home');badge();
+}
+
+function sv(k,v){localStorage.setItem(k,JSON.stringify(v));}
+function fmtV(n){return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(0)+'K':String(n);}
+function getU(id){return users.find(u=>u.id===id);}
+function getAv(chId,chAv){const u=getU(chId);return u?u.avatar:(chAv||'📺');}
+
+let toastTm;
+function toast(msg,type='success'){const el=document.getElementById('toast');el.textContent=msg;el.className='toast show '+(type||'');clearTimeout(toastTm);toastTm=setTimeout(()=>el.classList.remove('show'),2800);}
+
+function uiUser(){
+  const l=document.getElementById('loginBtn'),r=document.getElementById('regBtn'),s=document.getElementById('settingsBtn'),a=document.getElementById('avBtn'),n=document.getElementById('notifWrap');
+  if(currentUser){l.style.display='none';r.style.display='none';s.style.display='flex';a.style.display='flex';n.style.display='block';a.textContent=currentUser.avatar||'👤';document.getElementById('settUser').textContent='مرحباً، '+currentUser.username+' 👋';}
+  else{l.style.display='flex';r.style.display='flex';s.style.display='none';a.style.display='none';n.style.display='none';}
+}
+function switchTab(t){
+  document.getElementById('loginForm').style.display=t==='login'?'block':'none';
+  document.getElementById('regForm').style.display=t==='register'?'block':'none';
+  document.getElementById('liTab').className='atab'+(t==='login'?' active':'');
+  document.getElementById('riTab').className='atab'+(t==='register'?' active':'');
+}
+function doLogin(){
+  const u=document.getElementById('liUser').value.trim(),p=document.getElementById('liPass').value;
+  const f=users.find(x=>x.username===u&&x.password===p);
+  if(!f){document.getElementById('liErr').textContent='❌ بيانات خاطئة';return;}
+  currentUser={...f};sv('mt3_c',currentUser);uiUser();closeM('authModal');toast('✅ أهلاً '+currentUser.username+'!');renderPage(currentPage);badge();
+}
+function doRegister(){
+  const u=document.getElementById('riUser').value.trim(),p=document.getElementById('riPass').value,c=document.getElementById('riConf').value;
+  if(!u||!p){document.getElementById('riErr').textContent='❌ اكتب الاسم وكلمة المرور';return;}
+  if(p!==c){document.getElementById('riErr').textContent='❌ كلمة المرور غير متطابقة';return;}
+  if(users.find(x=>x.username===u)){document.getElementById('riErr').textContent='❌ الاسم موجود مسبقاً';return;}
+  const nw={id:'u'+Date.now(),username:u,password:p,channelName:'قناة '+u,avatar:selAv,following:[],followers:[],subscribers:0};
+  users.push(nw);currentUser={...nw};sv('mt3_u',users);sv('mt3_c',currentUser);uiUser();closeM('authModal');toast('🎉 تم إنشاء حسابك!');renderPage(currentPage);
+}
+function doLogout(){currentUser=null;localStorage.removeItem('mt3_c');uiUser();closeM('settingsModal');toast('👋 تم تسجيل الخروج','info');renderPage(currentPage);}
+
+function buildAv(cid){const el=document.getElementById(cid);if(!el)return;el.innerHTML=AVATARS.map(av=>`<div class="av-opt ${selAv===av?'sel':''}" onclick="selAvFn('${av}','${cid}',this)">${av}</div>`).join('');}
+function selAvFn(av,cid,el){selAv=av;document.getElementById(cid).querySelectorAll('.av-opt').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');}
+function openAvPicker(){selAv=currentUser?.avatar||AVATARS[0];buildAv('avPickGrid');closeM('settingsModal');openM('avModal');}
+function saveAv(){if(!currentUser)return;const u=getU(currentUser.id);if(u)u.avatar=selAv;currentUser.avatar=selAv;sv('mt3_u',users);sv('mt3_c',currentUser);document.getElementById('avBtn').textContent=selAv;closeM('avModal');toast('✅ تم تحديث الصورة');}
+
+function toggleTheme(){document.body.classList.toggle('light');localStorage.setItem('mt3_th',document.body.classList.contains('light')?'light':'dark');toast(document.body.classList.contains('light')?'☀️ الوضع النهاري':'🌙 الوضع الليلي','info');}
+
+function go(page){
+  currentPage=page;
+  document.querySelectorAll('.tab,.mnav-btn').forEach(t=>t.classList.toggle('active',t.dataset.page===page));
+  ['home','shorts','following','history','mychannel','allusers'].forEach(id=>{document.getElementById('page-'+id).style.display=page===id?'block':'none';});
+  renderPage(page);
+}
+function renderPage(p){
+  if(p==='home')renderHome();else if(p==='shorts')renderShorts();else if(p==='following')renderFollowing();
+  else if(p==='history')renderHistory();else if(p==='mychannel')renderMyCh();else if(p==='allusers')renderAllUsers();
+}
+function doSearch(){sq=document.getElementById('searchInput').value.trim();go('home');}
+
+function renderHome(){
+  let vids=videos.filter(v=>v.type!=='short');
+  if(sq)vids=vids.filter(v=>v.title.includes(sq)||v.channelName.includes(sq));
+  document.getElementById('homeGrid').innerHTML=vids.length===0?nodata('لا توجد فيديوهات'):vids.map((v,i)=>vcard(v,false,i)).join('');
+}
+function renderShorts(){
+  const s=videos.filter(v=>v.type==='short');
+  document.getElementById('shortsGrid').innerHTML=s.length===0?nodata('لا توجد فيديوهات قصيرة'):s.map((v,i)=>`<div class="scard" onclick="openPlayer('${v.id}')"><img class="sthumb" src="${v.thumbnail}" alt="" onerror="this.src='https://picsum.photos/270/480?random=${v.id}'"><div class="sinfo"><h4>${v.title}</h4><p>${v.channelName} · ${fmtV(v.views)} مشاهدة</p></div></div>`).join('');
+}
+function renderFollowing(){
+  if(!currentUser){document.getElementById('followingList').innerHTML=nodata('سجّل دخولك أولاً 🔐');document.getElementById('followingVideos').innerHTML='';return;}
+  const cu=getU(currentUser.id),fwIds=cu?.following||[];
+  const fwU=users.filter(u=>fwIds.includes(u.id));
+  document.getElementById('followingList').innerHTML=fwU.length===0?nodata('لا تتابع أحداً بعد'):fwU.map(u=>`<div class="uitem"><div class="uitem-l"><div class="uav">${u.avatar||'👤'}</div><div><div class="uitem-name">${u.username}</div><div class="uitem-meta">${u.channelName} · ${u.subscribers||0} مشترك</div></div></div><button class="fwbtn following" onclick="toggleFw('${u.id}')">✅ متابع</button></div>`).join('');
+  const fwV=videos.filter(v=>fwIds.includes(v.channelId)&&v.type!=='short');
+  document.getElementById('followingVideos').innerHTML=fwV.length===0?nodata('لا توجد فيديوهات'):fwV.map((v,i)=>vcard(v,false,i)).join('');
+}
+function renderHistory(){
+  if(!currentUser){document.getElementById('historyGrid').innerHTML=nodata('سجّل دخولك أولاً 🔐');return;}
+  const hist=JSON.parse(localStorage.getItem('mt3_hist')||'{}')[currentUser.id]||[];
+  const hv=hist.map(id=>videos.find(v=>v.id===id)).filter(Boolean);
+  document.getElementById('historyGrid').innerHTML=hv.length===0?nodata('لا توجد مشاهدات سابقة'):hv.map((v,i)=>vcard(v,false,i)).join('');
+}
+function renderMyCh(){
+  if(!currentUser){document.getElementById('mychannelGrid').innerHTML=nodata('سجّل دخولك أولاً 🔐');return;}
+  const mv=videos.filter(v=>v.channelId===currentUser.id);
+  document.getElementById('mychannelGrid').innerHTML=mv.length===0?nodata('لم ترفع أي فيديو بعد 📤'):mv.map((v,i)=>vcard(v,true,i)).join('');
+}
+function renderAllUsers(){
+  const o=users.filter(u=>u.id!==currentUser?.id);
+  document.getElementById('allusersList').innerHTML=o.length===0?nodata('لا يوجد مستخدمون آخرون'):o.map(u=>{const ifw=currentUser?.following?.includes(u.id);return`<div class="uitem"><div class="uitem-l"><div class="uav">${u.avatar||'👤'}</div><div><div class="uitem-name">${u.username}</div><div class="uitem-meta">${u.channelName} · ${u.subscribers||0} مشترك · 📺 ${videos.filter(v=>v.channelId===u.id).length} فيديو</div></div></div><button class="fwbtn ${ifw?'following':'follow'}" onclick="toggleFw('${u.id}')">${ifw?'✅ متابع':'➕ متابعة'}</button></div>`;}).join('');
+}
+
+function vcard(v,own,idx){
+  const av=getAv(v.channelId,v.channelAv);
+  const gc=GRADS[idx%3];
+  const isOwner=own&&currentUser&&v.channelId===currentUser.id;
+  const min=Math.floor(Math.random()*20+1),sec=String(Math.floor(Math.random()*59+1)).padStart(2,'0');
+  return `<div class="vcard">
+    <div class="vcard-thumb" onclick="openPlayer('${v.id}')">
+      <img src="${v.thumbnail}" alt="" onerror="this.src='https://picsum.photos/480/270?random=${v.id}'">
+      <div class="th-overlay"></div>
+      <div class="th-play">▶️</div>
+      <div class="th-dur">${min}:${sec}</div>
+      <div class="th-type ${v.type==='short'?'type-short':'type-normal'}">${v.type==='short'?'📱 Short':'🎬 Video'}</div>
+    </div>
+    <div class="vcard-body">
+      <div class="vcard-top">
+        <div class="ch-av ${gc}">${av}</div>
+        <div class="vcard-meta">
+          <div class="vcard-title" onclick="openPlayer('${v.id}')">${v.title}</div>
+          <div class="vcard-sub"><span>${v.channelName}</span>·<span>${fmtV(v.views)} مشاهدة</span></div>
+          <div class="vcard-tags"><span class="vtag q">${v.quality||'720p'}</span><span class="vtag v">${fmtV(v.views)} 👁</span></div>
+        </div>
+      </div>
+    </div>
+    ${isOwner?`<div class="vcard-actions">
+      <button class="va-btn va-edit" onclick="openEdit('${v.id}')">✏️ تعديل</button>
+      <button class="va-btn va-del" onclick="delVid('${v.id}')">🗑️ حذف</button>
+      <button class="va-btn va-dl" onclick="openPlayer('${v.id}');setTimeout(doDownload,600)">⬇️</button>
+      <button class="va-btn va-share" onclick="shareVid('${v.id}')">🔗</button>
+    </div>`:''}
+  </div>`;
+}
+function nodata(msg){return`<div class="nodata"><span class="nd-ico">😕</span>${msg}</div>`;}
+
+function openPlayer(id){
+  const v=videos.find(x=>x.id===id);if(!v)return;
+  currentVid=id;
+  if(currentUser){const h=JSON.parse(localStorage.getItem('mt3_hist')||'{}');if(!h[currentUser.id])h[currentUser.id]=[];h[currentUser.id]=[id,...h[currentUser.id].filter(x=>x!==id)].slice(0,50);localStorage.setItem('mt3_hist',JSON.stringify(h));}
+  v.views=(v.views||0)+1;sv('mt3_v',videos);
+  const vid=document.getElementById('pvideo');vid.src=v.videoUrl;vid.play().catch(()=>{});
+  document.getElementById('ptitle').textContent=v.title;
+  document.getElementById('pChAv').textContent=getAv(v.channelId,v.channelAv);
+  document.getElementById('pChName').textContent=v.channelName;
+  document.getElementById('pChSub').textContent=fmtV(v.views)+' مشاهدة · '+(getU(v.channelId)?.subscribers||0)+' مشترك';
+  const fb=document.getElementById('pfwBtn');
+  if(!currentUser||v.channelId===currentUser.id||v.channelId==='sys'){fb.style.display='none';}
+  else{fb.style.display='flex';const ifw=currentUser.following?.includes(v.channelId);fb.textContent=ifw?'✅ متابع':'➕ متابعة';fb.className='fwbtn '+(ifw?'following':'follow');}
+  document.querySelectorAll('.qbtn').forEach(b=>b.classList.toggle('active',b.textContent===(v.quality||'720p')));
+  updLike();renderComments();renderSugg();openM('playerModal');
+}
+function closePlayer(){const v=document.getElementById('pvideo');v.pause();v.src='';closeM('playerModal');}
+function setQ(btn,q){document.querySelectorAll('.qbtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');const v=videos.find(x=>x.id===currentVid);if(v){v.quality=q;sv('mt3_v',videos);}toast('🎬 جودة: '+q,'info');}
+function updLike(){const v=videos.find(x=>x.id===currentVid);if(!v)return;document.getElementById('likeCount').textContent=Object.keys(v.likes||{}).length;document.getElementById('dlikeCount').textContent=Object.keys(v.dislikes||{}).length;document.getElementById('likeBtn').className='pabtn'+(currentUser&&v.likes?.[currentUser.id]?' liked':'');document.getElementById('dislikeBtn').className='pabtn'+(currentUser&&v.dislikes?.[currentUser.id]?' disliked':'');}
+function doLike(){if(!currentUser){toast('⚠️ سجّل دخولك أولاً','error');return;}const v=videos.find(x=>x.id===currentVid);if(!v)return;if(!v.likes)v.likes={};if(!v.dislikes)v.dislikes={};v.likes[currentUser.id]?delete v.likes[currentUser.id]:(v.likes[currentUser.id]=1,delete v.dislikes[currentUser.id]);sv('mt3_v',videos);updLike();}
+function doDislike(){if(!currentUser){toast('⚠️ سجّل دخولك أولاً','error');return;}const v=videos.find(x=>x.id===currentVid);if(!v)return;if(!v.likes)v.likes={};if(!v.dislikes)v.dislikes={};v.dislikes[currentUser.id]?delete v.dislikes[currentUser.id]:(v.dislikes[currentUser.id]=1,delete v.likes[currentUser.id]);sv('mt3_v',videos);updLike();}
+
+function doDownload(){const v=videos.find(x=>x.id===currentVid);if(!v)return;toast('⬇️ جاري التحميل...','info');const pg=document.getElementById('dlProg'),bar=document.getElementById('dlBar');pg.style.display='block';bar.style.width='0%';let w=0;const iv=setInterval(()=>{w+=Math.random()*18;if(w>=100){w=100;clearInterval(iv);pg.style.display='none';const a=document.createElement('a');a.href=v.videoUrl;a.download=v.title+'.mp4';a.target='_blank';a.click();toast('✅ تم التحميل!');}bar.style.width=w+'%';},180);}
+function shareVid(id){currentVid=id;doShare();}
+function doShare(){const v=videos.find(x=>x.id===currentVid);if(!v)return;const txt=`🎬 شاهد: ${v.title} على MyTube!`;if(navigator.share)navigator.share({title:v.title,text:txt,url:window.location.href});else navigator.clipboard.writeText(txt+'\n'+window.location.href).then(()=>toast('🔗 تم نسخ الرابط!'));}
+
+function renderComments(){const v=videos.find(x=>x.id===currentVid);if(!v)return;const c=v.comments||[];document.getElementById('comCount').textContent=c.length;document.getElementById('commentsList').innerHTML=c.length===0?'<div class="nodata" style="padding:16px">لا توجد تعليقات</div>':c.map(cm=>`<div class="comment"><div class="cuser">${cm.av||'👤'} ${cm.user}</div><div class="ctxt">${cm.text}</div><div class="ctime">${cm.time}</div></div>`).join('');}
+function addComment(){if(!currentUser){toast('⚠️ سجّل دخولك أولاً','error');return;}const txt=document.getElementById('newCom').value.trim();if(!txt)return;const v=videos.find(x=>x.id===currentVid);if(!v)return;if(!v.comments)v.comments=[];v.comments.push({user:currentUser.username,av:currentUser.avatar,text:txt,time:'الآن'});sv('mt3_v',videos);renderComments();document.getElementById('newCom').value='';toast('💬 تم إضافة تعليقك');}
+
+function renderSugg(){const s=videos.filter(v=>v.id!==currentVid&&v.type!=='short').slice(0,10);document.getElementById('suggList').innerHTML=s.map(v=>`<div class="sugg-card" onclick="openPlayer('${v.id}')"><img src="${v.thumbnail}" alt="" onerror="this.src='https://picsum.photos/120/68?random=${v.id}'"><div class="sugg-info"><h5>${v.title.length>42?v.title.slice(0,42)+'...':v.title}</h5><p>${v.channelName}</p><p>${fmtV(v.views)} مشاهدة</p></div></div>`).join('');}
+
+function toggleFw(uid){
+  if(!currentUser){toast('⚠️ سجّل دخولك أولاً','error');openM('authModal');return;}
+  const cu=getU(currentUser.id),tu=getU(uid);if(!cu||!tu)return;
+  if(!cu.following)cu.following=[];
+  if(cu.following.includes(uid)){cu.following=cu.following.filter(x=>x!==uid);tu.followers=tu.followers?.filter(x=>x!==currentUser.id)||[];toast('❌ إلغاء متابعة: '+tu.username,'info');}
+  else{cu.following.push(uid);if(!tu.followers)tu.followers=[];if(!tu.followers.includes(currentUser.id)){tu.followers.push(currentUser.id);addNotif(tu.id,'follow',{message:currentUser.username+' بدأ بمتابعتك 🎉'});}toast('✅ تتابع الآن: '+tu.username);}
+  users.forEach(u=>u.subscribers=(u.followers||[]).length);
+  currentUser.following=[...cu.following];sv('mt3_u',users);sv('mt3_c',currentUser);
+  renderPage(currentPage);
+  const v=videos.find(x=>x.id===currentVid);
+  if(v&&document.getElementById('playerModal').style.display==='flex'){const fb=document.getElementById('pfwBtn');if(!currentUser||v.channelId===currentUser.id||v.channelId==='sys'){fb.style.display='none';}else{fb.style.display='flex';const ifw=currentUser.following.includes(v.channelId);fb.textContent=ifw?'✅ متابع':'➕ متابعة';fb.className='fwbtn '+(ifw?'following':'follow');}}
+}
+function fwFromPlayer(){const v=video
